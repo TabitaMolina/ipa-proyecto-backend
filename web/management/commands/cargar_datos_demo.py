@@ -4,6 +4,7 @@ from datetime import datetime, time, timedelta
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import BaseCommand, call_command
+from django.core.management.base import CommandError
 from django.utils import timezone
 
 from web.models import (
@@ -20,7 +21,7 @@ from web.models import (
 from web.roles import LEADER_ROLE, PASTOR_ROLE
 
 User = get_user_model()
-DEMO_PASSWORD = os.environ.get("DJANGO_DEMO_PASSWORD", "IPA2026")
+DEMO_PASSWORD = os.environ.get("DJANGO_DEMO_PASSWORD")
 
 
 def next_weekly_date(weekday, hour, minute):
@@ -38,6 +39,8 @@ class Command(BaseCommand):
     help = "Crea equipos, avances y reuniones de ejemplo, además de las tres cuentas de evaluación."
 
     def handle(self, *args, **options):
+        if not DEMO_PASSWORD:
+            raise CommandError('Define DJANGO_DEMO_PASSWORD para crear las cuentas de prueba.')
         call_command("setup_roles", verbosity=0)
         # Actualiza instalaciones previas que todavía tienen los nombres *_demo.
         for old_name, new_name in (
@@ -236,4 +239,4 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS("Datos de IPA listos: seis equipos, hitos, notas, avances y agenda semanal."))
         for role, username in accounts.items():
-            self.stdout.write(f"{role}: {username} · clave {DEMO_PASSWORD if "DJANGO_DEMO_PASSWORD" not in os.environ else "(la definida en DJANGO_DEMO_PASSWORD)"}")
+            self.stdout.write(f"{role}: {username} · contraseña definida mediante DJANGO_DEMO_PASSWORD")
