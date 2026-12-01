@@ -1,0 +1,24 @@
+{% extends "web/portal/base.html" %}
+{% block title %}Historial de operaciones · IPA Curicó{% endblock %}
+{% block content %}
+<section class="portal-section history-page">
+    <a class="kids-back-link" href="{% url 'web:portal_dashboard' %}">← Volver a mi espacio</a>
+    <div class="portal-section-heading"><div><span class="portal-eyebrow">{{ role_label }}</span><h1>Historial de operaciones</h1></div><p>Movimientos relevantes registrados en el sistema.</p></div>
+    <form class="report-filters" method="get" action="{% url 'web:activity_history' %}">
+        <label>Buscar<input type="search" name="buscar" value="{{ search }}" placeholder="Usuario, modelo o detalle..."></label>
+        <label>Operación<select name="accion"><option value="">Todas</option>{% for item in actions %}<option value="{{ item }}" {% if action == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+        <button class="portal-button" type="submit">Filtrar</button>
+        <a class="report-reset" href="{% url 'web:activity_history' %}">Limpiar</a>
+    </form>
+    <div class="activity-list">
+        {% for entry in page %}
+            <article class="activity-entry"><time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"j M Y · H:i" }}</time><span><strong>{% if entry.actor %}{{ entry.actor.get_full_name|default:entry.actor.username }}{% else %}Visitante{% endif %}</strong> · {{ entry.action }} · {{ entry.summary }}</span></article>
+        {% empty %}<p class="agenda-empty">Aún no hay operaciones registradas.</p>{% endfor %}
+    </div>
+    {% if page.has_other_pages %}<nav class="history-pagination" aria-label="Páginas del historial">
+        {% if page.has_previous %}<a href="?buscar={{ search|urlencode }}&amp;accion={{ action|urlencode }}&amp;pagina={{ page.previous_page_number }}">← Anterior</a>{% endif %}
+        <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?buscar={{ search|urlencode }}&amp;accion={{ action|urlencode }}&amp;pagina={{ page.next_page_number }}">Siguiente →</a>{% endif %}
+    </nav>{% endif %}
+</section>
+{% endblock %}
