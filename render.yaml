@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ipa-curico-eval4
+    name: ipa-curico
     runtime: python
     plan: free
     buildCommand: "bash build.sh"
