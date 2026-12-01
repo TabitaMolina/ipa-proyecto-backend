@@ -2,6 +2,13 @@
 
 Aplicación web de la Evaluación N4 para el sitio público y la gestión pastoral de IPA Curicó · en la Roca. Está desarrollada con Django 5.2, Django REST Framework y Bootstrap 5.3. Usa SQLite en local y PostgreSQL en producción.
 
+## Sitio publicado
+
+- Sitio: <https://ipa-curico.onrender.com>
+- Administración: <https://ipa-curico.onrender.com/admin/>
+- Portal de Pastor y Líder: <https://ipa-curico.onrender.com/portal/ingresar/>
+- API de agenda: <https://ipa-curico.onrender.com/api/agenda/>
+
 ## Funciones
 
 - Sitio público, calendario de actividades, formularios y contenido editable.
