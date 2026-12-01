@@ -198,8 +198,10 @@ def portal_dashboard(request):
 
     recent_activity = ActivityLog.objects.select_related("actor").exclude(model_name="Nota privada")
     if is_leader and not is_pastor:
+        # object_id es CharField: se compara como texto para que PostgreSQL no falle (varchar = bigint).
         recent_activity = recent_activity.filter(
-            model_name="Avance de equipo", object_id__in=progress.values("pk")
+            model_name="Avance de equipo",
+            object_id__in=[str(pk) for pk in progress.values_list("pk", flat=True)],
         )
     context = {
         "teams": teams,
@@ -310,9 +312,11 @@ def activity_history(request):
             model_name__in=("Nota privada", "Solicitud de oración")
         )
     elif has_role(request.user, LEADER_ROLE):
-        own_progress = TeamProgress.objects.filter(team__leaders=request.user).values("pk")
+        own_progress = TeamProgress.objects.filter(team__leaders=request.user).values_list("pk", flat=True)
+        # object_id es CharField: se compara como texto para que PostgreSQL no falle (varchar = bigint).
         entries = ActivityLog.objects.select_related("actor").filter(
-            model_name="Avance de equipo", object_id__in=own_progress
+            model_name="Avance de equipo",
+            object_id__in=[str(pk) for pk in own_progress],
         ).distinct()
     else:
         return HttpResponseForbidden("No tienes permiso para consultar el historial.")
